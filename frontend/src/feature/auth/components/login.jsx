@@ -1,20 +1,35 @@
 import { useState } from 'react';
-import { TextField, Button, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { TextField, Button, Link, Stack, ToggleButton, ToggleButtonGroup, Typography, Alert } from '@mui/material';
 import AuthCard from './AuthCard';
+import { api } from '../../../shared/api';
 
 export default function Login({ setPage, onLogin }) {
   const [role, setRole] = useState('cliente');
   const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleRole = (e, newRole) => {
-    if (newRole) setRole(newRole); // evita que quede sin ninguno seleccionado
+    if (newRole) setRole(newRole);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onLogin(role, form.email);
+    setError('');
+    setLoading(true);
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: { ...form, rol: role },
+      });
+      onLogin(data.user, data.token);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -31,8 +46,11 @@ export default function Login({ setPage, onLogin }) {
 
           <TextField label="Correo" name="email" type="email" value={form.email} onChange={handleChange} required fullWidth />
           <TextField label="Contraseña" name="password" type="password" value={form.password} onChange={handleChange} required fullWidth />
-          <Button type="submit" variant="contained" size="large">
-            Entrar como {role === 'admin' ? 'administrador' : 'cliente'}
+
+          {error && <Alert severity="error">{error}</Alert>}
+
+          <Button type="submit" variant="contained" size="large" disabled={loading}>
+            {loading ? 'Entrando...' : `Entrar como ${role === 'admin' ? 'administrador' : 'cliente'}`}
           </Button>
           <Link component="button" type="button" onClick={() => setPage('recover')}>
             ¿Olvidaste tu contraseña?

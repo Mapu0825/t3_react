@@ -1,8 +1,4 @@
-import { useState } from 'react'
-import '@fontsource/roboto/300.css'
-import '@fontsource/roboto/400.css'
-import '@fontsource/roboto/500.css'
-import '@fontsource/roboto/700.css'
+import { useState, useEffect } from 'react';
 import { ThemeProvider, createTheme, CssBaseline, Box } from '@mui/material';
 import Navbar from './feature/landing/components/Navbar';
 import Home from './feature/landing/components/Home';
@@ -12,6 +8,7 @@ import SignUp from './feature/auth/components/signUp';
 import RecuperarCuenta from './feature/auth/components/RecuperarCuenta';
 import ClienteDashboard from './feature/dashboard1/ClienteDashboard';
 import AdminDashboard from './feature/dashboard2/AdminDashboard';
+import { api } from './shared/api';
 
 const theme = createTheme({
   palette: {
@@ -28,16 +25,30 @@ const pages = {
   recover: RecuperarCuenta,
 };
 
+// el backend manda "rol"; las pantallas usan "role"
+const aUsuario = (u) => ({ ...u, role: u.rol });
+
 export default function App() {
   const [page, setPage] = useState('home');
-  const [user, setUser] = useState(null); // null = sin sesión, o { role, email }
+  const [user, setUser] = useState(null);
 
-  const handleLogin = (role, email) => {
-    setUser({ role, email });
+  // Al abrir la página, si hay token guardado, recupera la sesión
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    api('/api/auth/me', { token })
+      .then(({ user }) => setUser(aUsuario(user)))
+      .catch(() => localStorage.removeItem('token'));
+  }, []);
+
+  const handleLogin = (usuario, token) => {
+    localStorage.setItem('token', token);
+    setUser(aUsuario(usuario));
     setPage('dashboard');
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('token');
     setUser(null);
     setPage('home');
   };
