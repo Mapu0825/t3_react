@@ -1,9 +1,9 @@
-import { Box, Container, Typography, Button, Card, CardContent, CardActions } from '@mui/material';
+import { Box, Container, Typography, Button, Card, CardMedia, CardContent, CardActions } from '@mui/material';
 
 const productos = [
-  { nombre: 'Espresso', desc: 'Intenso, corto y con crema espesa.', precio: '$6.000' },
-  { nombre: 'Cappuccino', desc: 'Espresso, leche vaporizada y espuma.', precio: '$9.000' },
-  { nombre: 'Cold Brew', desc: 'Extraído en frío durante 18 horas.', precio: '$11.000' },
+  { nombre: 'Expreso', desc: 'Intenso, corto y con crema espesa.', precio: '$6.000', imagen: '/Expreso.png' },
+  { nombre: 'Cappuccino', desc: 'Espresso, leche vaporizada y espuma.', precio: '$9.000', imagen: '/Cappuccino.jpg' },
+  { nombre: 'ColdBrew', desc: 'Extraído en frío durante 18 horas.', precio: '$11.000', imagen: '/ColdBrew.webp' },
 ];
 
 export default function Home({ setPage }) {
@@ -37,6 +37,12 @@ export default function Home({ setPage }) {
         >
           {productos.map((p) => (
             <Card key={p.nombre}>
+              <CardMedia
+                component="img"
+                image={p.imagen}
+                alt={p.nombre}
+                sx={{ height: 220, objectFit: 'cover' }}
+              />
               <CardContent>
                 <Typography variant="h6">{p.nombre}</Typography>
                 <Typography color="text.secondary">{p.desc}</Typography>
