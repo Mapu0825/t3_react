@@ -6,9 +6,21 @@ import adminRoutes from './routes2/admin.js';
 
 const app = express();
 
-const origenesPermitidos = [process.env.FRONTEND_URL, 'http://localhost:5173'].filter(Boolean);
+const limpiar = (u) => (u || '').trim().replace(/\/+$/, '');
 
-app.use(cors({ origin: origenesPermitidos }));
+const origenesPermitidos = [limpiar(process.env.FRONTEND_URL), 'http://localhost:5173'].filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      // sin origin = herramientas como curl o Postman
+      if (!origin) return cb(null, true);
+      const permitido =
+        origenesPermitidos.includes(origin) || /^https:\/\/t3-react[a-z0-9-]*\.vercel\.app$/.test(origin);
+      cb(null, permitido);
+    },
+  })
+);
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ ok: true, mensaje: 'API Café Andino' }));
